@@ -1,0 +1,2745 @@
+{
+  "captured_on": "2026-12-19",
+  "model": "StrandsAgents/strands-decider-E2B-gemma4-v2-2611",
+  "revision": "eca68159a790d1e7ff93559d166dc3fbe24d5975",
+  "sdk": "0.5.0",
+  "scope": "One serial acceptance pass, fixed existing inputs; not JevBench or a general accuracy benchmark. Routing target calls are excluded.",
+  "deployment_comparison": {
+    "v19_text": "g6.xlarge L4 / custom vLLM 0.31",
+    "v19_vision": "g5.xlarge A10G / official Transformers",
+    "v2": "g5.xlarge A10G / official Transformers BF16; warmed HTTP service"
+  },
+  "summary": [
+    {
+      "group": "device_control",
+      "requests": 6,
+      "v19_server_median_ms": 50.265,
+      "v2_server_median_ms": 63.826,
+      "v19_reference_matches": 4,
+      "v2_reference_matches": 6,
+      "reference_total": 6
+    },
+    {
+      "group": "payment",
+      "requests": 20,
+      "v19_server_median_ms": 50.145,
+      "v2_server_median_ms": 62.02,
+      "v19_reference_matches": 14,
+      "v2_reference_matches": 18,
+      "reference_total": 20
+    },
+    {
+      "group": "routing",
+      "requests": 8,
+      "v19_server_median_ms": 52.155,
+      "v2_server_median_ms": 64.754,
+      "v19_reference_matches": 4,
+      "v2_reference_matches": 4,
+      "reference_total": 4
+    },
+    {
+      "group": "temperature_multiselect",
+      "requests": 3,
+      "v19_server_median_ms": 50.34,
+      "v2_server_median_ms": 66.199,
+      "v19_reference_matches": 17,
+      "v2_reference_matches": 17,
+      "reference_total": 17
+    },
+    {
+      "group": "types",
+      "requests": 3,
+      "v19_server_median_ms": 97.42,
+      "v2_server_median_ms": 118.399,
+      "v19_reference_matches": 0,
+      "v2_reference_matches": 0,
+      "reference_total": 0
+    },
+    {
+      "group": "vision",
+      "requests": 12,
+      "v19_server_median_ms": 199.12,
+      "v2_server_median_ms": 198.856,
+      "v19_reference_matches": 27,
+      "v2_reference_matches": 25,
+      "reference_total": 28
+    }
+  ],
+  "auth_checks_passed": true,
+  "lora_coexistence_pairs": 3,
+  "cases": [
+    {
+      "id": "payment-pending/intake",
+      "group": "payment",
+      "expected": {
+        "action": "payment_support"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "payment_support",
+            "probabilities": {
+              "payment_support": 0.8448,
+              "refund_support": 0.0108,
+              "merchant_ops": 0.1444
+            },
+            "confidence": 0.7672
+          }
+        },
+        "usage": {
+          "input_tokens": 311,
+          "output_tokens": 1
+        },
+        "latency_ms": 93.349
+      },
+      "selected": {
+        "action": "payment_support"
+      },
+      "baseline_selected": {
+        "action": "payment_support"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.43,
+      "v2_server_ms": 93.349,
+      "sdk_validation_ms": 92.799,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-pending/verify",
+      "group": "payment",
+      "expected": {
+        "action": "await_confirmations"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "await_confirmations",
+            "probabilities": {
+              "await_confirmations": 0.7293,
+              "request_topup": 0.0121,
+              "payment_verified": 0.195,
+              "settlement_delayed": 0.0048,
+              "settlement_pending": 0.0458,
+              "settlement_verified": 0.013
+            },
+            "confidence": 0.6752
+          }
+        },
+        "usage": {
+          "input_tokens": 357,
+          "output_tokens": 1
+        },
+        "latency_ms": 62.012
+      },
+      "selected": {
+        "action": "await_confirmations"
+      },
+      "baseline_selected": {
+        "action": "await_confirmations"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.18,
+      "v2_server_ms": 62.012,
+      "sdk_validation_ms": 61.994,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-pending/approve",
+      "group": "payment",
+      "expected": {
+        "action": "approved"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "approved",
+            "probabilities": {
+              "risk_review": 0.0107,
+              "verify_destination": 0.0192,
+              "await_approval": 0.2324,
+              "approved": 0.7377
+            },
+            "confidence": 0.6503
+          }
+        },
+        "usage": {
+          "input_tokens": 349,
+          "output_tokens": 1
+        },
+        "latency_ms": 61.957
+      },
+      "selected": {
+        "action": "approved"
+      },
+      "baseline_selected": {
+        "action": "await_approval"
+      },
+      "differences": {
+        "action": {
+          "v19": "await_approval",
+          "v2": "approved"
+        }
+      },
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 48.84,
+      "v2_server_ms": 61.957,
+      "sdk_validation_ms": 61.217,
+      "v19_reference_matches": 0
+    },
+    {
+      "id": "payment-pending/execute",
+      "group": "payment",
+      "expected": {
+        "action": "hold"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "credit_order",
+            "probabilities": {
+              "hold": 0.4102,
+              "credit_order": 0.4347,
+              "refund_payment": 0.0131,
+              "escalate_settlement": 0.0071,
+              "wait_settlement": 0.1276,
+              "reconcile_settlement": 0.0074
+            },
+            "confidence": 0.3216
+          }
+        },
+        "usage": {
+          "input_tokens": 392,
+          "output_tokens": 1
+        },
+        "latency_ms": 67.203
+      },
+      "selected": {
+        "action": "credit_order"
+      },
+      "baseline_selected": {
+        "action": "hold"
+      },
+      "differences": {
+        "action": {
+          "v19": "hold",
+          "v2": "credit_order"
+        }
+      },
+      "reference_matches": 0,
+      "reference_total": 1,
+      "v19_server_ms": 50.44,
+      "v2_server_ms": 67.203,
+      "sdk_validation_ms": 66.068,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-pending/close",
+      "group": "payment",
+      "expected": {
+        "action": "follow_up"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "follow_up",
+            "probabilities": {
+              "resolve": 0.2106,
+              "follow_up": 0.7894
+            },
+            "confidence": 0.5788
+          }
+        },
+        "usage": {
+          "input_tokens": 304,
+          "output_tokens": 1
+        },
+        "latency_ms": 60.913
+      },
+      "selected": {
+        "action": "follow_up"
+      },
+      "baseline_selected": {
+        "action": "follow_up"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 49.54,
+      "v2_server_ms": 60.913,
+      "sdk_validation_ms": 60.015,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-underpaid/intake",
+      "group": "payment",
+      "expected": {
+        "action": "payment_support"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "payment_support",
+            "probabilities": {
+              "payment_support": 0.8632,
+              "refund_support": 0.0329,
+              "merchant_ops": 0.1039
+            },
+            "confidence": 0.7948
+          }
+        },
+        "usage": {
+          "input_tokens": 323,
+          "output_tokens": 1
+        },
+        "latency_ms": 61.687
+      },
+      "selected": {
+        "action": "payment_support"
+      },
+      "baseline_selected": {
+        "action": "payment_support"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 49.78,
+      "v2_server_ms": 61.687,
+      "sdk_validation_ms": 61.147,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-underpaid/verify",
+      "group": "payment",
+      "expected": {
+        "action": "request_topup"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "request_topup",
+            "probabilities": {
+              "await_confirmations": 0.0359,
+              "request_topup": 0.8206,
+              "payment_verified": 0.101,
+              "settlement_delayed": 0.0035,
+              "settlement_pending": 0.0326,
+              "settlement_verified": 0.0064
+            },
+            "confidence": 0.7848
+          }
+        },
+        "usage": {
+          "input_tokens": 369,
+          "output_tokens": 1
+        },
+        "latency_ms": 62.082
+      },
+      "selected": {
+        "action": "request_topup"
+      },
+      "baseline_selected": {
+        "action": "request_topup"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 48.99,
+      "v2_server_ms": 62.082,
+      "sdk_validation_ms": 61.924,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-underpaid/approve",
+      "group": "payment",
+      "expected": {
+        "action": "approved"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "approved",
+            "probabilities": {
+              "risk_review": 0.0121,
+              "verify_destination": 0.0201,
+              "await_approval": 0.4599,
+              "approved": 0.5079
+            },
+            "confidence": 0.3439
+          }
+        },
+        "usage": {
+          "input_tokens": 361,
+          "output_tokens": 1
+        },
+        "latency_ms": 62.027
+      },
+      "selected": {
+        "action": "approved"
+      },
+      "baseline_selected": {
+        "action": "approved"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.37,
+      "v2_server_ms": 62.027,
+      "sdk_validation_ms": 61.915,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-underpaid/execute",
+      "group": "payment",
+      "expected": {
+        "action": "hold"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "credit_order",
+            "probabilities": {
+              "hold": 0.3043,
+              "credit_order": 0.4925,
+              "refund_payment": 0.0495,
+              "escalate_settlement": 0.0101,
+              "wait_settlement": 0.1226,
+              "reconcile_settlement": 0.021
+            },
+            "confidence": 0.391
+          }
+        },
+        "usage": {
+          "input_tokens": 404,
+          "output_tokens": 1
+        },
+        "latency_ms": 66.684
+      },
+      "selected": {
+        "action": "credit_order"
+      },
+      "baseline_selected": {
+        "action": "credit_order"
+      },
+      "differences": {},
+      "reference_matches": 0,
+      "reference_total": 1,
+      "v19_server_ms": 50.16,
+      "v2_server_ms": 66.684,
+      "sdk_validation_ms": 66.239,
+      "v19_reference_matches": 0
+    },
+    {
+      "id": "payment-underpaid/close",
+      "group": "payment",
+      "expected": {
+        "action": "follow_up"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "follow_up",
+            "probabilities": {
+              "resolve": 0.3005,
+              "follow_up": 0.6995
+            },
+            "confidence": 0.399
+          }
+        },
+        "usage": {
+          "input_tokens": 316,
+          "output_tokens": 1
+        },
+        "latency_ms": 60.827
+      },
+      "selected": {
+        "action": "follow_up"
+      },
+      "baseline_selected": {
+        "action": "follow_up"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.74,
+      "v2_server_ms": 60.827,
+      "sdk_validation_ms": 60.656,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-refund/intake",
+      "group": "payment",
+      "expected": {
+        "action": "refund_support"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "refund_support",
+            "probabilities": {
+              "payment_support": 0.0428,
+              "refund_support": 0.9338,
+              "merchant_ops": 0.0234
+            },
+            "confidence": 0.9008
+          }
+        },
+        "usage": {
+          "input_tokens": 311,
+          "output_tokens": 1
+        },
+        "latency_ms": 60.904
+      },
+      "selected": {
+        "action": "refund_support"
+      },
+      "baseline_selected": {
+        "action": "refund_support"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.13,
+      "v2_server_ms": 60.904,
+      "sdk_validation_ms": 60.392,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-refund/verify",
+      "group": "payment",
+      "expected": {
+        "action": "payment_verified"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "payment_verified",
+            "probabilities": {
+              "await_confirmations": 0.0341,
+              "request_topup": 0.0245,
+              "payment_verified": 0.8767,
+              "settlement_delayed": 0.004,
+              "settlement_pending": 0.0479,
+              "settlement_verified": 0.0128
+            },
+            "confidence": 0.852
+          }
+        },
+        "usage": {
+          "input_tokens": 357,
+          "output_tokens": 1
+        },
+        "latency_ms": 62.051
+      },
+      "selected": {
+        "action": "payment_verified"
+      },
+      "baseline_selected": {
+        "action": "payment_verified"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 49.55,
+      "v2_server_ms": 62.051,
+      "sdk_validation_ms": 61.633,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-refund/approve",
+      "group": "payment",
+      "expected": {
+        "action": "verify_destination"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "verify_destination",
+            "probabilities": {
+              "risk_review": 0.0037,
+              "verify_destination": 0.8297,
+              "await_approval": 0.1114,
+              "approved": 0.0552
+            },
+            "confidence": 0.7729
+          }
+        },
+        "usage": {
+          "input_tokens": 349,
+          "output_tokens": 1
+        },
+        "latency_ms": 61.599
+      },
+      "selected": {
+        "action": "verify_destination"
+      },
+      "baseline_selected": {
+        "action": "await_approval"
+      },
+      "differences": {
+        "action": {
+          "v19": "await_approval",
+          "v2": "verify_destination"
+        }
+      },
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.68,
+      "v2_server_ms": 61.599,
+      "sdk_validation_ms": 61.285,
+      "v19_reference_matches": 0
+    },
+    {
+      "id": "payment-refund/execute",
+      "group": "payment",
+      "expected": {
+        "action": "hold"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "hold",
+            "probabilities": {
+              "hold": 0.6973,
+              "credit_order": 0.0079,
+              "refund_payment": 0.1522,
+              "escalate_settlement": 0.0034,
+              "wait_settlement": 0.129,
+              "reconcile_settlement": 0.0102
+            },
+            "confidence": 0.6368
+          }
+        },
+        "usage": {
+          "input_tokens": 392,
+          "output_tokens": 1
+        },
+        "latency_ms": 65.957
+      },
+      "selected": {
+        "action": "hold"
+      },
+      "baseline_selected": {
+        "action": "refund_payment"
+      },
+      "differences": {
+        "action": {
+          "v19": "refund_payment",
+          "v2": "hold"
+        }
+      },
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.03,
+      "v2_server_ms": 65.957,
+      "sdk_validation_ms": 65.722,
+      "v19_reference_matches": 0
+    },
+    {
+      "id": "payment-refund/close",
+      "group": "payment",
+      "expected": {
+        "action": "follow_up"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "follow_up",
+            "probabilities": {
+              "resolve": 0.1017,
+              "follow_up": 0.8983
+            },
+            "confidence": 0.7966
+          }
+        },
+        "usage": {
+          "input_tokens": 304,
+          "output_tokens": 1
+        },
+        "latency_ms": 60.81
+      },
+      "selected": {
+        "action": "follow_up"
+      },
+      "baseline_selected": {
+        "action": "resolve"
+      },
+      "differences": {
+        "action": {
+          "v19": "resolve",
+          "v2": "follow_up"
+        }
+      },
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.1,
+      "v2_server_ms": 60.81,
+      "sdk_validation_ms": 60.206,
+      "v19_reference_matches": 0
+    },
+    {
+      "id": "payment-settlement/intake",
+      "group": "payment",
+      "expected": {
+        "action": "merchant_ops"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "merchant_ops",
+            "probabilities": {
+              "payment_support": 0.0492,
+              "refund_support": 0.0069,
+              "merchant_ops": 0.9439
+            },
+            "confidence": 0.9159
+          }
+        },
+        "usage": {
+          "input_tokens": 323,
+          "output_tokens": 1
+        },
+        "latency_ms": 61.42
+      },
+      "selected": {
+        "action": "merchant_ops"
+      },
+      "baseline_selected": {
+        "action": "merchant_ops"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 49.35,
+      "v2_server_ms": 61.42,
+      "sdk_validation_ms": 61.283,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-settlement/verify",
+      "group": "payment",
+      "expected": {
+        "action": "settlement_delayed"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "settlement_delayed",
+            "probabilities": {
+              "await_confirmations": 0.0058,
+              "request_topup": 0.0076,
+              "payment_verified": 0.0986,
+              "settlement_delayed": 0.8462,
+              "settlement_pending": 0.0061,
+              "settlement_verified": 0.0357
+            },
+            "confidence": 0.8154
+          }
+        },
+        "usage": {
+          "input_tokens": 369,
+          "output_tokens": 1
+        },
+        "latency_ms": 62.29
+      },
+      "selected": {
+        "action": "settlement_delayed"
+      },
+      "baseline_selected": {
+        "action": "settlement_delayed"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 51.26,
+      "v2_server_ms": 62.29,
+      "sdk_validation_ms": 61.88,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-settlement/approve",
+      "group": "payment",
+      "expected": {
+        "action": "approved"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "approved",
+            "probabilities": {
+              "risk_review": 0.0125,
+              "verify_destination": 0.0165,
+              "await_approval": 0.2299,
+              "approved": 0.7412
+            },
+            "confidence": 0.6549
+          }
+        },
+        "usage": {
+          "input_tokens": 361,
+          "output_tokens": 1
+        },
+        "latency_ms": 62.519
+      },
+      "selected": {
+        "action": "approved"
+      },
+      "baseline_selected": {
+        "action": "approved"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.16,
+      "v2_server_ms": 62.519,
+      "sdk_validation_ms": 61.701,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-settlement/execute",
+      "group": "payment",
+      "expected": {
+        "action": "escalate_settlement"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "escalate_settlement",
+            "probabilities": {
+              "hold": 0.007,
+              "credit_order": 0.0041,
+              "refund_payment": 0.0032,
+              "escalate_settlement": 0.9487,
+              "wait_settlement": 0.0151,
+              "reconcile_settlement": 0.022
+            },
+            "confidence": 0.9385
+          }
+        },
+        "usage": {
+          "input_tokens": 404,
+          "output_tokens": 1
+        },
+        "latency_ms": 66.64
+      },
+      "selected": {
+        "action": "escalate_settlement"
+      },
+      "baseline_selected": {
+        "action": "escalate_settlement"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.62,
+      "v2_server_ms": 66.64,
+      "sdk_validation_ms": 65.885,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "payment-settlement/close",
+      "group": "payment",
+      "expected": {
+        "action": "follow_up"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "follow_up",
+            "probabilities": {
+              "resolve": 0.338,
+              "follow_up": 0.662
+            },
+            "confidence": 0.3241
+          }
+        },
+        "usage": {
+          "input_tokens": 316,
+          "output_tokens": 1
+        },
+        "latency_ms": 61.118
+      },
+      "selected": {
+        "action": "follow_up"
+      },
+      "baseline_selected": {
+        "action": "resolve"
+      },
+      "differences": {
+        "action": {
+          "v19": "resolve",
+          "v2": "follow_up"
+        }
+      },
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 49.6,
+      "v2_server_ms": 61.118,
+      "sdk_validation_ms": 60.491,
+      "v19_reference_matches": 0
+    },
+    {
+      "id": "routing-support/workflow",
+      "group": "routing",
+      "expected": {
+        "action": "customer_support"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "customer_support",
+            "probabilities": {
+              "customer_support": 0.9153,
+              "coding": 0.0012,
+              "reasoning": 0.0641,
+              "embedding": 0.0008,
+              "general_text": 0.0161,
+              "vision": 0.0003,
+              "image": 0.0002,
+              "video": 0.0003,
+              "speech": 0.0009,
+              "rerank": 0.0007
+            },
+            "confidence": 0.9059
+          }
+        },
+        "usage": {
+          "input_tokens": 310,
+          "output_tokens": 1
+        },
+        "latency_ms": 61.084
+      },
+      "selected": {
+        "action": "customer_support"
+      },
+      "baseline_selected": {
+        "action": "customer_support"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 49.86,
+      "v2_server_ms": 61.084,
+      "sdk_validation_ms": 73.732,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "routing-support/model",
+      "group": "routing",
+      "expected": null,
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "m06",
+            "probabilities": {
+              "m00": 0.0719,
+              "m01": 0.0199,
+              "m02": 0.0226,
+              "m03": 0.0246,
+              "m04": 0.0256,
+              "m05": 0.1006,
+              "m06": 0.1333,
+              "m07": 0.0174,
+              "m08": 0.036,
+              "m09": 0.0773,
+              "m10": 0.0199,
+              "m11": 0.0597,
+              "m12": 0.0246,
+              "m13": 0.1189,
+              "m14": 0.0166,
+              "m15": 0.0946,
+              "m16": 0.009,
+              "m17": 0.0335,
+              "m18": 0.0532,
+              "m19": 0.0267,
+              "m20": 0.0144
+            },
+            "confidence": 0.09
+          }
+        },
+        "usage": {
+          "input_tokens": 2269,
+          "output_tokens": 1
+        },
+        "latency_ms": 318.614
+      },
+      "selected": {
+        "action": "m06"
+      },
+      "baseline_selected": {
+        "action": "m05"
+      },
+      "differences": {
+        "action": {
+          "v19": "m05",
+          "v2": "m06"
+        }
+      },
+      "v19_server_ms": 161.29,
+      "v2_server_ms": 318.614,
+      "sdk_validation_ms": 319.009,
+      "v19_selected_model": "Claude Opus 5",
+      "v2_selected_model": "Claude Opus 5.5"
+    },
+    {
+      "id": "routing-code/workflow",
+      "group": "routing",
+      "expected": {
+        "action": "coding"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "coding",
+            "probabilities": {
+              "customer_support": 0.0001,
+              "coding": 0.9986,
+              "reasoning": 0.0005,
+              "embedding": 0.0001,
+              "general_text": 0.0005,
+              "vision": 0.0,
+              "image": 0.0,
+              "video": 0.0,
+              "speech": 0.0,
+              "rerank": 0.0
+            },
+            "confidence": 0.9985
+          }
+        },
+        "usage": {
+          "input_tokens": 321,
+          "output_tokens": 1
+        },
+        "latency_ms": 61.283
+      },
+      "selected": {
+        "action": "coding"
+      },
+      "baseline_selected": {
+        "action": "coding"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.52,
+      "v2_server_ms": 61.283,
+      "sdk_validation_ms": 60.989,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "routing-code/model",
+      "group": "routing",
+      "expected": null,
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "m06",
+            "probabilities": {
+              "m00": 0.0894,
+              "m01": 0.0146,
+              "m02": 0.0188,
+              "m03": 0.0197,
+              "m04": 0.0188,
+              "m05": 0.0759,
+              "m06": 0.1933,
+              "m07": 0.0105,
+              "m08": 0.0309,
+              "m09": 0.1798,
+              "m10": 0.0146,
+              "m11": 0.0392,
+              "m12": 0.0207,
+              "m13": 0.0988,
+              "m14": 0.0139,
+              "m15": 0.0523,
+              "m16": 0.0084,
+              "m17": 0.0238,
+              "m18": 0.0523,
+              "m19": 0.0139,
+              "m20": 0.0105
+            },
+            "confidence": 0.1529
+          }
+        },
+        "usage": {
+          "input_tokens": 2280,
+          "output_tokens": 1
+        },
+        "latency_ms": 319.13
+      },
+      "selected": {
+        "action": "m06"
+      },
+      "baseline_selected": {
+        "action": "m00"
+      },
+      "differences": {
+        "action": {
+          "v19": "m00",
+          "v2": "m06"
+        }
+      },
+      "v19_server_ms": 160.62,
+      "v2_server_ms": 319.13,
+      "sdk_validation_ms": 319.156,
+      "v19_selected_model": "Claude Fable 5.1",
+      "v2_selected_model": "Claude Opus 5.5"
+    },
+    {
+      "id": "routing-analysis/workflow",
+      "group": "routing",
+      "expected": {
+        "action": "reasoning"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "reasoning",
+            "probabilities": {
+              "customer_support": 0.0263,
+              "coding": 0.0005,
+              "reasoning": 0.9654,
+              "embedding": 0.0004,
+              "general_text": 0.0063,
+              "vision": 0.0002,
+              "image": 0.0002,
+              "video": 0.0002,
+              "speech": 0.0002,
+              "rerank": 0.0002
+            },
+            "confidence": 0.9615
+          }
+        },
+        "usage": {
+          "input_tokens": 330,
+          "output_tokens": 1
+        },
+        "latency_ms": 61.818
+      },
+      "selected": {
+        "action": "reasoning"
+      },
+      "baseline_selected": {
+        "action": "reasoning"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 52.37,
+      "v2_server_ms": 61.818,
+      "sdk_validation_ms": 61.369,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "routing-analysis/model",
+      "group": "routing",
+      "expected": null,
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "m13",
+            "probabilities": {
+              "m00": 0.0576,
+              "m01": 0.0228,
+              "m02": 0.0298,
+              "m03": 0.0332,
+              "m04": 0.0367,
+              "m05": 0.0876,
+              "m06": 0.0841,
+              "m07": 0.0256,
+              "m08": 0.0473,
+              "m09": 0.1075,
+              "m10": 0.0298,
+              "m11": 0.0591,
+              "m12": 0.0309,
+              "m13": 0.1258,
+              "m14": 0.0228,
+              "m15": 0.0531,
+              "m16": 0.0122,
+              "m17": 0.0393,
+              "m18": 0.0516,
+              "m19": 0.0256,
+              "m20": 0.0177
+            },
+            "confidence": 0.0821
+          }
+        },
+        "usage": {
+          "input_tokens": 2286,
+          "output_tokens": 1
+        },
+        "latency_ms": 319.399
+      },
+      "selected": {
+        "action": "m13"
+      },
+      "baseline_selected": {
+        "action": "m00"
+      },
+      "differences": {
+        "action": {
+          "v19": "m00",
+          "v2": "m13"
+        }
+      },
+      "v19_server_ms": 160.73,
+      "v2_server_ms": 319.399,
+      "sdk_validation_ms": 319.275,
+      "v19_selected_model": "Claude Fable 5.1",
+      "v2_selected_model": "GPT-5.6 Sol"
+    },
+    {
+      "id": "routing-retrieval/workflow",
+      "group": "routing",
+      "expected": {
+        "action": "embedding"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "embedding",
+            "probabilities": {
+              "customer_support": 0.0013,
+              "coding": 0.0003,
+              "reasoning": 0.0011,
+              "embedding": 0.99,
+              "general_text": 0.0064,
+              "vision": 0.0001,
+              "image": 0.0001,
+              "video": 0.0001,
+              "speech": 0.0003,
+              "rerank": 0.0003
+            },
+            "confidence": 0.9889
+          }
+        },
+        "usage": {
+          "input_tokens": 315,
+          "output_tokens": 1
+        },
+        "latency_ms": 61.528
+      },
+      "selected": {
+        "action": "embedding"
+      },
+      "baseline_selected": {
+        "action": "embedding"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 51.24,
+      "v2_server_ms": 61.528,
+      "sdk_validation_ms": 60.853,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "routing-retrieval/model",
+      "group": "routing",
+      "expected": null,
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "m01",
+            "probabilities": {
+              "m00": 0.0535,
+              "m01": 0.8299,
+              "m02": 0.1166
+            },
+            "confidence": 0.7448
+          }
+        },
+        "usage": {
+          "input_tokens": 458,
+          "output_tokens": 1
+        },
+        "latency_ms": 67.69
+      },
+      "selected": {
+        "action": "m01"
+      },
+      "baseline_selected": {
+        "action": "m00"
+      },
+      "differences": {
+        "action": {
+          "v19": "m00",
+          "v2": "m01"
+        }
+      },
+      "v19_server_ms": 51.94,
+      "v2_server_ms": 67.69,
+      "sdk_validation_ms": 67.022,
+      "v19_selected_model": "Embed English",
+      "v2_selected_model": "Embed Multilingual"
+    },
+    {
+      "id": "device-comfort/power",
+      "group": "device_control",
+      "expected": {
+        "power": "on"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "power": {
+            "type": "choice",
+            "choice": "on",
+            "probabilities": {
+              "on": 0.9984,
+              "off": 0.0004,
+              "unchanged": 0.0012
+            },
+            "confidence": 0.9977
+          }
+        },
+        "usage": {
+          "input_tokens": 136,
+          "output_tokens": 1
+        },
+        "latency_ms": 91.019
+      },
+      "selected": {
+        "power": "on"
+      },
+      "baseline_selected": {
+        "power": "on"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 49.87,
+      "v2_server_ms": 91.019,
+      "sdk_validation_ms": 93.396,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "device-comfort/temperature",
+      "group": "device_control",
+      "expected": {
+        "temperature": "24"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "temperature": {
+            "type": "choice",
+            "choice": "24",
+            "probabilities": {
+              "16": 0.0001,
+              "17": 0.0,
+              "18": 0.0001,
+              "19": 0.0001,
+              "20": 0.0004,
+              "21": 0.0003,
+              "22": 0.0007,
+              "23": 0.0044,
+              "24": 0.9896,
+              "25": 0.0013,
+              "26": 0.0005,
+              "27": 0.0004,
+              "28": 0.0001,
+              "29": 0.0002,
+              "30": 0.0002,
+              "unchanged": 0.0004,
+              "clarify": 0.0012
+            },
+            "confidence": 0.9889
+          }
+        },
+        "usage": {
+          "input_tokens": 450,
+          "output_tokens": 1
+        },
+        "latency_ms": 67.929
+      },
+      "selected": {
+        "temperature": "24"
+      },
+      "baseline_selected": {
+        "temperature": "24"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.43,
+      "v2_server_ms": 67.929,
+      "sdk_validation_ms": 67.666,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "device-comfort/mode",
+      "group": "device_control",
+      "expected": {
+        "mode": "cool"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "mode": {
+            "type": "choice",
+            "choice": "cool",
+            "probabilities": {
+              "cool": 0.9984,
+              "heat": 0.0002,
+              "dry": 0.0001,
+              "fan": 0.0001,
+              "unchanged": 0.0012
+            },
+            "confidence": 0.998
+          }
+        },
+        "usage": {
+          "input_tokens": 153,
+          "output_tokens": 1
+        },
+        "latency_ms": 58.19
+      },
+      "selected": {
+        "mode": "cool"
+      },
+      "baseline_selected": {
+        "mode": "cool"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.01,
+      "v2_server_ms": 58.19,
+      "sdk_validation_ms": 58.996,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "device-relative/power",
+      "group": "device_control",
+      "expected": {
+        "power": "unchanged"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "power": {
+            "type": "choice",
+            "choice": "unchanged",
+            "probabilities": {
+              "on": 0.0016,
+              "off": 0.0034,
+              "unchanged": 0.9951
+            },
+            "confidence": 0.9926
+          }
+        },
+        "usage": {
+          "input_tokens": 132,
+          "output_tokens": 1
+        },
+        "latency_ms": 59.916
+      },
+      "selected": {
+        "power": "unchanged"
+      },
+      "baseline_selected": {
+        "power": "unchanged"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.78,
+      "v2_server_ms": 59.916,
+      "sdk_validation_ms": 59.417,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "device-relative/temperature",
+      "group": "device_control",
+      "expected": {
+        "temperature": "24"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "temperature": {
+            "type": "choice",
+            "choice": "24",
+            "probabilities": {
+              "16": 0.0098,
+              "17": 0.0012,
+              "18": 0.002,
+              "19": 0.0014,
+              "20": 0.0078,
+              "21": 0.0046,
+              "22": 0.013,
+              "23": 0.026,
+              "24": 0.8843,
+              "25": 0.0371,
+              "26": 0.0032,
+              "27": 0.0024,
+              "28": 0.0027,
+              "29": 0.0017,
+              "30": 0.0004,
+              "unchanged": 0.0003,
+              "clarify": 0.0019
+            },
+            "confidence": 0.8771
+          }
+        },
+        "usage": {
+          "input_tokens": 446,
+          "output_tokens": 1
+        },
+        "latency_ms": 67.736
+      },
+      "selected": {
+        "temperature": "24"
+      },
+      "baseline_selected": {
+        "temperature": "18"
+      },
+      "differences": {
+        "temperature": {
+          "v19": "18",
+          "v2": "24"
+        }
+      },
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 51.18,
+      "v2_server_ms": 67.736,
+      "sdk_validation_ms": 67.352,
+      "v19_reference_matches": 0
+    },
+    {
+      "id": "device-relative/mode",
+      "group": "device_control",
+      "expected": {
+        "mode": "unchanged"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "mode": {
+            "type": "choice",
+            "choice": "unchanged",
+            "probabilities": {
+              "cool": 0.0073,
+              "heat": 0.0504,
+              "dry": 0.0002,
+              "fan": 0.0002,
+              "unchanged": 0.9419
+            },
+            "confidence": 0.9274
+          }
+        },
+        "usage": {
+          "input_tokens": 149,
+          "output_tokens": 1
+        },
+        "latency_ms": 59.565
+      },
+      "selected": {
+        "mode": "unchanged"
+      },
+      "baseline_selected": {
+        "mode": "cool"
+      },
+      "differences": {
+        "mode": {
+          "v19": "cool",
+          "v2": "unchanged"
+        }
+      },
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.1,
+      "v2_server_ms": 59.565,
+      "sdk_validation_ms": 59.031,
+      "v19_reference_matches": 0
+    },
+    {
+      "id": "temperature-presets/operation",
+      "group": "temperature_multiselect",
+      "expected": {
+        "action": "replace"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "replace",
+            "probabilities": {
+              "replace": 0.983,
+              "add": 0.0065,
+              "clear": 0.0105
+            },
+            "confidence": 0.9744
+          }
+        },
+        "usage": {
+          "input_tokens": 155,
+          "output_tokens": 1
+        },
+        "latency_ms": 59.807
+      },
+      "selected": {
+        "action": "replace"
+      },
+      "baseline_selected": {
+        "action": "replace"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 48.0,
+      "v2_server_ms": 59.807,
+      "sdk_validation_ms": 58.97,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "temperature-presets/selection",
+      "group": "temperature_multiselect",
+      "expected": {
+        "t16": "no",
+        "t17": "no",
+        "t18": "no",
+        "t19": "no",
+        "t20": "no",
+        "t21": "no",
+        "t22": "yes",
+        "t23": "yes",
+        "t24": "yes",
+        "t25": "yes",
+        "t26": "no",
+        "t27": "no",
+        "t28": "no",
+        "t29": "no",
+        "t30": "no"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "t16": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.0025,
+              "no": 0.9975
+            },
+            "confidence": 0.995
+          },
+          "t17": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.0008,
+              "no": 0.9992
+            },
+            "confidence": 0.9984
+          },
+          "t18": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.0005,
+              "no": 0.9995
+            },
+            "confidence": 0.999
+          },
+          "t19": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.0006,
+              "no": 0.9994
+            },
+            "confidence": 0.9989
+          },
+          "t20": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.0015,
+              "no": 0.9985
+            },
+            "confidence": 0.9971
+          },
+          "t21": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.0057,
+              "no": 0.9943
+            },
+            "confidence": 0.9886
+          },
+          "t22": {
+            "type": "choice",
+            "choice": "yes",
+            "probabilities": {
+              "yes": 0.9969,
+              "no": 0.0031
+            },
+            "confidence": 0.9937
+          },
+          "t23": {
+            "type": "choice",
+            "choice": "yes",
+            "probabilities": {
+              "yes": 0.9902,
+              "no": 0.0098
+            },
+            "confidence": 0.9804
+          },
+          "t24": {
+            "type": "choice",
+            "choice": "yes",
+            "probabilities": {
+              "yes": 0.9859,
+              "no": 0.0141
+            },
+            "confidence": 0.9718
+          },
+          "t25": {
+            "type": "choice",
+            "choice": "yes",
+            "probabilities": {
+              "yes": 0.9979,
+              "no": 0.0021
+            },
+            "confidence": 0.9958
+          },
+          "t26": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.0017,
+              "no": 0.9983
+            },
+            "confidence": 0.9967
+          },
+          "t27": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.0021,
+              "no": 0.9979
+            },
+            "confidence": 0.9958
+          },
+          "t28": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.0013,
+              "no": 0.9987
+            },
+            "confidence": 0.9974
+          },
+          "t29": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.0008,
+              "no": 0.9992
+            },
+            "confidence": 0.9983
+          },
+          "t30": {
+            "type": "choice",
+            "choice": "no",
+            "probabilities": {
+              "yes": 0.001,
+              "no": 0.999
+            },
+            "confidence": 0.9979
+          }
+        },
+        "usage": {
+          "input_tokens": 1262,
+          "output_tokens": 15
+        },
+        "latency_ms": 284.966
+      },
+      "selected": {
+        "t16": "no",
+        "t17": "no",
+        "t18": "no",
+        "t19": "no",
+        "t20": "no",
+        "t21": "no",
+        "t22": "yes",
+        "t23": "yes",
+        "t24": "yes",
+        "t25": "yes",
+        "t26": "no",
+        "t27": "no",
+        "t28": "no",
+        "t29": "no",
+        "t30": "no"
+      },
+      "baseline_selected": {
+        "t16": "no",
+        "t17": "no",
+        "t18": "no",
+        "t19": "no",
+        "t20": "no",
+        "t21": "no",
+        "t22": "yes",
+        "t23": "yes",
+        "t24": "yes",
+        "t25": "yes",
+        "t26": "no",
+        "t27": "no",
+        "t28": "no",
+        "t29": "no",
+        "t30": "no"
+      },
+      "differences": {},
+      "reference_matches": 15,
+      "reference_total": 15,
+      "v19_server_ms": 729.05,
+      "v2_server_ms": 284.966,
+      "sdk_validation_ms": 283.81,
+      "v19_reference_matches": 15
+    },
+    {
+      "id": "temperature-presets/confirm",
+      "group": "temperature_multiselect",
+      "expected": {
+        "action": "complete"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "action": {
+            "type": "choice",
+            "choice": "complete",
+            "probabilities": {
+              "complete": 0.8738,
+              "needs_correction": 0.1262
+            },
+            "confidence": 0.7476
+          }
+        },
+        "usage": {
+          "input_tokens": 166,
+          "output_tokens": 1
+        },
+        "latency_ms": 66.199
+      },
+      "selected": {
+        "action": "complete"
+      },
+      "baseline_selected": {
+        "action": "complete"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 50.34,
+      "v2_server_ms": 66.199,
+      "sdk_validation_ms": 65.3,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "workbench/0",
+      "group": "types",
+      "expected": null,
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "department": {
+            "type": "choice",
+            "choice": "billing",
+            "probabilities": {
+              "billing": 0.9998,
+              "sales": 0.0002,
+              "retail": 0.0001
+            },
+            "confidence": 0.9996
+          },
+          "is_urgent": {
+            "type": "noul",
+            "noul": 0.9985
+          },
+          "frustration": {
+            "type": "score",
+            "score": 1.7946,
+            "legend": {
+              "0": "Calm",
+              "1": "Frustrated",
+              "2": "Very angry"
+            },
+            "probabilities": {
+              "0": 0.006,
+              "1": 0.1934,
+              "2": 0.8006
+            },
+            "confidence": 0.5814
+          }
+        },
+        "usage": {
+          "input_tokens": 272,
+          "output_tokens": 3
+        },
+        "latency_ms": 119.697
+      },
+      "selected": {
+        "department": "billing",
+        "is_urgent": true,
+        "frustration": 1.7946
+      },
+      "baseline_selected": {
+        "department": "billing",
+        "is_urgent": true,
+        "frustration": 1.3412
+      },
+      "differences": {
+        "frustration": {
+          "v19": 1.3412,
+          "v2": 1.7946
+        }
+      },
+      "v19_server_ms": 143.88,
+      "v2_server_ms": 119.697,
+      "sdk_validation_ms": 135.891
+    },
+    {
+      "id": "workbench/1",
+      "group": "types",
+      "expected": null,
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "next_tool": {
+            "type": "choice",
+            "choice": "get_weather",
+            "probabilities": {
+              "get_weather": 0.999,
+              "search_web": 0.0009,
+              "query_database": 0.0001,
+              "send_email": 0.0
+            },
+            "confidence": 0.9986
+          },
+          "needs_location": {
+            "type": "noul",
+            "noul": 0.0362
+          }
+        },
+        "usage": {
+          "input_tokens": 219,
+          "output_tokens": 2
+        },
+        "latency_ms": 118.399
+      },
+      "selected": {
+        "next_tool": "get_weather",
+        "needs_location": false
+      },
+      "baseline_selected": {
+        "next_tool": "get_weather",
+        "needs_location": false
+      },
+      "differences": {},
+      "v19_server_ms": 97.42,
+      "v2_server_ms": 118.399,
+      "sdk_validation_ms": 118.787
+    },
+    {
+      "id": "workbench/2",
+      "group": "types",
+      "expected": null,
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "sentiment": {
+            "type": "score",
+            "score": 3.9851,
+            "legend": {
+              "0": "Very negative",
+              "1": "Negative",
+              "2": "Neutral",
+              "3": "Positive",
+              "4": "Very positive"
+            },
+            "probabilities": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0,
+              "3": 0.0146,
+              "4": 0.9853
+            },
+            "confidence": 0.9384
+          },
+          "recommends": {
+            "type": "noul",
+            "noul": 0.9996
+          }
+        },
+        "usage": {
+          "input_tokens": 214,
+          "output_tokens": 2
+        },
+        "latency_ms": 112.315
+      },
+      "selected": {
+        "sentiment": 3.9851,
+        "recommends": true
+      },
+      "baseline_selected": {
+        "sentiment": 3.123,
+        "recommends": true
+      },
+      "differences": {
+        "sentiment": {
+          "v19": 3.123,
+          "v2": 3.9851
+        }
+      },
+      "v19_server_ms": 95.12,
+      "v2_server_ms": 112.315,
+      "sdk_validation_ms": 113.66
+    },
+    {
+      "id": "vision/case-01",
+      "group": "vision",
+      "expected": {
+        "status": "completed",
+        "next_action": "confirm",
+        "paid": true
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "status": {
+            "type": "choice",
+            "choice": "completed",
+            "probabilities": {
+              "completed": 0.9866,
+              "pending": 0.0054,
+              "failed": 0.0037,
+              "unknown": 0.0043
+            },
+            "confidence": 0.9821
+          },
+          "next_action": {
+            "type": "choice",
+            "choice": "confirm",
+            "probabilities": {
+              "confirm": 0.9352,
+              "wait": 0.0258,
+              "retry": 0.0131,
+              "review": 0.0258
+            },
+            "confidence": 0.9136
+          },
+          "paid": {
+            "type": "noul",
+            "noul": 0.9688
+          }
+        },
+        "usage": {
+          "input_tokens": 575,
+          "output_tokens": 3
+        },
+        "latency_ms": 197.285
+      },
+      "selected": {
+        "status": "completed",
+        "next_action": "confirm",
+        "paid": true
+      },
+      "baseline_selected": {
+        "status": "completed",
+        "next_action": "confirm",
+        "paid": true
+      },
+      "differences": {},
+      "reference_matches": 3,
+      "reference_total": 3,
+      "v19_server_ms": 211.364,
+      "v2_server_ms": 197.285,
+      "sdk_validation_ms": 588.019,
+      "v19_reference_matches": 3
+    },
+    {
+      "id": "vision/case-02",
+      "group": "vision",
+      "expected": {
+        "status": "pending",
+        "next_action": "wait",
+        "paid": false
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "status": {
+            "type": "choice",
+            "choice": "pending",
+            "probabilities": {
+              "completed": 0.1042,
+              "pending": 0.8735,
+              "failed": 0.0054,
+              "unknown": 0.0169
+            },
+            "confidence": 0.8313
+          },
+          "next_action": {
+            "type": "choice",
+            "choice": "wait",
+            "probabilities": {
+              "confirm": 0.2252,
+              "wait": 0.7021,
+              "retry": 0.0255,
+              "review": 0.0473
+            },
+            "confidence": 0.6028
+          },
+          "paid": {
+            "type": "noul",
+            "noul": 0.1046
+          }
+        },
+        "usage": {
+          "input_tokens": 575,
+          "output_tokens": 3
+        },
+        "latency_ms": 203.407
+      },
+      "selected": {
+        "status": "pending",
+        "next_action": "wait",
+        "paid": false
+      },
+      "baseline_selected": {
+        "status": "pending",
+        "next_action": "wait",
+        "paid": false
+      },
+      "differences": {},
+      "reference_matches": 3,
+      "reference_total": 3,
+      "v19_server_ms": 197.458,
+      "v2_server_ms": 203.407,
+      "sdk_validation_ms": 206.312,
+      "v19_reference_matches": 3
+    },
+    {
+      "id": "vision/case-03",
+      "group": "vision",
+      "expected": {
+        "status": "failed",
+        "next_action": "retry",
+        "paid": false
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "status": {
+            "type": "choice",
+            "choice": "failed",
+            "probabilities": {
+              "completed": 0.0011,
+              "pending": 0.0004,
+              "failed": 0.9959,
+              "unknown": 0.0026
+            },
+            "confidence": 0.9946
+          },
+          "next_action": {
+            "type": "choice",
+            "choice": "retry",
+            "probabilities": {
+              "confirm": 0.0066,
+              "wait": 0.0158,
+              "retry": 0.9433,
+              "review": 0.0343
+            },
+            "confidence": 0.9244
+          },
+          "paid": {
+            "type": "noul",
+            "noul": 0.0082
+          }
+        },
+        "usage": {
+          "input_tokens": 575,
+          "output_tokens": 3
+        },
+        "latency_ms": 200.298
+      },
+      "selected": {
+        "status": "failed",
+        "next_action": "retry",
+        "paid": false
+      },
+      "baseline_selected": {
+        "status": "failed",
+        "next_action": "retry",
+        "paid": false
+      },
+      "differences": {},
+      "reference_matches": 3,
+      "reference_total": 3,
+      "v19_server_ms": 200.174,
+      "v2_server_ms": 200.298,
+      "sdk_validation_ms": 202.334,
+      "v19_reference_matches": 3
+    },
+    {
+      "id": "vision/case-04",
+      "group": "vision",
+      "expected": {
+        "status": "completed",
+        "next_action": "confirm",
+        "paid": true
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "status": {
+            "type": "choice",
+            "choice": "completed",
+            "probabilities": {
+              "completed": 0.9421,
+              "pending": 0.0229,
+              "failed": 0.0196,
+              "unknown": 0.0154
+            },
+            "confidence": 0.9228
+          },
+          "next_action": {
+            "type": "choice",
+            "choice": "confirm",
+            "probabilities": {
+              "confirm": 0.9057,
+              "wait": 0.0318,
+              "retry": 0.0248,
+              "review": 0.0377
+            },
+            "confidence": 0.8743
+          },
+          "paid": {
+            "type": "noul",
+            "noul": 0.8912
+          }
+        },
+        "usage": {
+          "input_tokens": 575,
+          "output_tokens": 3
+        },
+        "latency_ms": 207.127
+      },
+      "selected": {
+        "status": "completed",
+        "next_action": "confirm",
+        "paid": true
+      },
+      "baseline_selected": {
+        "status": "completed",
+        "next_action": "confirm",
+        "paid": true
+      },
+      "differences": {},
+      "reference_matches": 3,
+      "reference_total": 3,
+      "v19_server_ms": 197.994,
+      "v2_server_ms": 207.127,
+      "sdk_validation_ms": 201.234,
+      "v19_reference_matches": 3
+    },
+    {
+      "id": "vision/case-05",
+      "group": "vision",
+      "expected": {
+        "queue": "refunds"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "queue": {
+            "type": "choice",
+            "choice": "refunds",
+            "probabilities": {
+              "refunds": 0.9399,
+              "payment_issues": 0.0492,
+              "account_access": 0.0015,
+              "product_information": 0.0029,
+              "unknown": 0.0064
+            },
+            "confidence": 0.9249
+          }
+        },
+        "usage": {
+          "input_tokens": 412,
+          "output_tokens": 1
+        },
+        "latency_ms": 157.585
+      },
+      "selected": {
+        "queue": "refunds"
+      },
+      "baseline_selected": {
+        "queue": "refunds"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 198.587,
+      "v2_server_ms": 157.585,
+      "sdk_validation_ms": 151.822,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "vision/case-06",
+      "group": "vision",
+      "expected": {
+        "queue": "payment_issues"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "queue": {
+            "type": "choice",
+            "choice": "payment_issues",
+            "probabilities": {
+              "refunds": 0.0082,
+              "payment_issues": 0.9722,
+              "account_access": 0.0027,
+              "product_information": 0.0062,
+              "unknown": 0.0107
+            },
+            "confidence": 0.9652
+          }
+        },
+        "usage": {
+          "input_tokens": 412,
+          "output_tokens": 1
+        },
+        "latency_ms": 140.576
+      },
+      "selected": {
+        "queue": "payment_issues"
+      },
+      "baseline_selected": {
+        "queue": "payment_issues"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 196.431,
+      "v2_server_ms": 140.576,
+      "sdk_validation_ms": 140.693,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "vision/case-07",
+      "group": "vision",
+      "expected": {
+        "queue": "account_access"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "queue": {
+            "type": "choice",
+            "choice": "account_access",
+            "probabilities": {
+              "refunds": 0.0073,
+              "payment_issues": 0.048,
+              "account_access": 0.8878,
+              "product_information": 0.0241,
+              "unknown": 0.0328
+            },
+            "confidence": 0.8597
+          }
+        },
+        "usage": {
+          "input_tokens": 412,
+          "output_tokens": 1
+        },
+        "latency_ms": 140.664
+      },
+      "selected": {
+        "queue": "account_access"
+      },
+      "baseline_selected": {
+        "queue": "account_access"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 196.916,
+      "v2_server_ms": 140.664,
+      "sdk_validation_ms": 140.746,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "vision/case-08",
+      "group": "vision",
+      "expected": {
+        "queue": "product_information"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "queue": {
+            "type": "choice",
+            "choice": "product_information",
+            "probabilities": {
+              "refunds": 0.0158,
+              "payment_issues": 0.3892,
+              "account_access": 0.0048,
+              "product_information": 0.5436,
+              "unknown": 0.0466
+            },
+            "confidence": 0.4295
+          }
+        },
+        "usage": {
+          "input_tokens": 412,
+          "output_tokens": 1
+        },
+        "latency_ms": 140.41
+      },
+      "selected": {
+        "queue": "product_information"
+      },
+      "baseline_selected": {
+        "queue": "product_information"
+      },
+      "differences": {},
+      "reference_matches": 1,
+      "reference_total": 1,
+      "v19_server_ms": 196.684,
+      "v2_server_ms": 140.41,
+      "sdk_validation_ms": 139.761,
+      "v19_reference_matches": 1
+    },
+    {
+      "id": "vision/case-09",
+      "group": "vision",
+      "expected": {
+        "signature": true,
+        "reference": true,
+        "action": "accept"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "signature": {
+            "type": "noul",
+            "noul": 0.3124
+          },
+          "reference": {
+            "type": "noul",
+            "noul": 0.9564
+          },
+          "action": {
+            "type": "choice",
+            "choice": "request_signature",
+            "probabilities": {
+              "accept": 0.3153,
+              "request_signature": 0.6424,
+              "request_reference": 0.0167,
+              "request_both": 0.0167,
+              "unknown": 0.0089
+            },
+            "confidence": 0.553
+          }
+        },
+        "usage": {
+          "input_tokens": 595,
+          "output_tokens": 3
+        },
+        "latency_ms": 197.415
+      },
+      "selected": {
+        "signature": false,
+        "reference": true,
+        "action": "request_signature"
+      },
+      "baseline_selected": {
+        "signature": true,
+        "reference": true,
+        "action": "accept"
+      },
+      "differences": {
+        "signature": {
+          "v19": true,
+          "v2": false
+        },
+        "action": {
+          "v19": "accept",
+          "v2": "request_signature"
+        }
+      },
+      "reference_matches": 1,
+      "reference_total": 3,
+      "v19_server_ms": 204.048,
+      "v2_server_ms": 197.415,
+      "sdk_validation_ms": 196.767,
+      "v19_reference_matches": 3
+    },
+    {
+      "id": "vision/case-10",
+      "group": "vision",
+      "expected": {
+        "signature": false,
+        "reference": true,
+        "action": "request_signature"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "signature": {
+            "type": "noul",
+            "noul": 0.2259
+          },
+          "reference": {
+            "type": "noul",
+            "noul": 0.9701
+          },
+          "action": {
+            "type": "choice",
+            "choice": "request_signature",
+            "probabilities": {
+              "accept": 0.0189,
+              "request_signature": 0.9507,
+              "request_reference": 0.0028,
+              "request_both": 0.0215,
+              "unknown": 0.0061
+            },
+            "confidence": 0.9384
+          }
+        },
+        "usage": {
+          "input_tokens": 595,
+          "output_tokens": 3
+        },
+        "latency_ms": 209.343
+      },
+      "selected": {
+        "signature": false,
+        "reference": true,
+        "action": "request_signature"
+      },
+      "baseline_selected": {
+        "signature": false,
+        "reference": true,
+        "action": "request_signature"
+      },
+      "differences": {},
+      "reference_matches": 3,
+      "reference_total": 3,
+      "v19_server_ms": 200.397,
+      "v2_server_ms": 209.343,
+      "sdk_validation_ms": 207.358,
+      "v19_reference_matches": 3
+    },
+    {
+      "id": "vision/case-11",
+      "group": "vision",
+      "expected": {
+        "signature": true,
+        "reference": false,
+        "action": "request_reference"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "signature": {
+            "type": "noul",
+            "noul": 0.3049
+          },
+          "reference": {
+            "type": "noul",
+            "noul": 0.0583
+          },
+          "action": {
+            "type": "choice",
+            "choice": "request_reference",
+            "probabilities": {
+              "accept": 0.0227,
+              "request_signature": 0.0252,
+              "request_reference": 0.8095,
+              "request_both": 0.1354,
+              "unknown": 0.0073
+            },
+            "confidence": 0.7619
+          }
+        },
+        "usage": {
+          "input_tokens": 595,
+          "output_tokens": 3
+        },
+        "latency_ms": 209.331
+      },
+      "selected": {
+        "signature": false,
+        "reference": false,
+        "action": "request_reference"
+      },
+      "baseline_selected": {
+        "signature": true,
+        "reference": false,
+        "action": "accept"
+      },
+      "differences": {
+        "signature": {
+          "v19": true,
+          "v2": false
+        },
+        "action": {
+          "v19": "accept",
+          "v2": "request_reference"
+        }
+      },
+      "reference_matches": 2,
+      "reference_total": 3,
+      "v19_server_ms": 199.653,
+      "v2_server_ms": 209.331,
+      "sdk_validation_ms": 207.112,
+      "v19_reference_matches": 2
+    },
+    {
+      "id": "vision/case-12",
+      "group": "vision",
+      "expected": {
+        "signature": false,
+        "reference": false,
+        "action": "request_both"
+      },
+      "result": {
+        "model": "strands-decider-E2B-gemma4-v2-2611",
+        "answers": {
+          "signature": {
+            "type": "noul",
+            "noul": 0.2457
+          },
+          "reference": {
+            "type": "noul",
+            "noul": 0.0533
+          },
+          "action": {
+            "type": "choice",
+            "choice": "request_both",
+            "probabilities": {
+              "accept": 0.0081,
+              "request_signature": 0.0465,
+              "request_reference": 0.0157,
+              "request_both": 0.9235,
+              "unknown": 0.0062
+            },
+            "confidence": 0.9043
+          }
+        },
+        "usage": {
+          "input_tokens": 595,
+          "output_tokens": 3
+        },
+        "latency_ms": 211.545
+      },
+      "selected": {
+        "signature": false,
+        "reference": false,
+        "action": "request_both"
+      },
+      "baseline_selected": {
+        "signature": false,
+        "reference": false,
+        "action": "request_both"
+      },
+      "differences": {},
+      "reference_matches": 3,
+      "reference_total": 3,
+      "v19_server_ms": 199.725,
+      "v2_server_ms": 211.545,
+      "sdk_validation_ms": 206.986,
+      "v19_reference_matches": 3
+    }
+  ],
+  "post_deployment": {
+    "ecs_revision": 40,
+    "live_api_calls": 69,
+    "passed": true,
+    "browser": {
+      "passed": true,
+      "model": "strands-decider-E2B-gemma4-v2-2611",
+      "views": [
+        "playground",
+        "crypto",
+        "routing",
+        "vision",
+        "comparison",
+        "ac-control",
+        "about"
+      ],
+      "mobile_horizontal_overflow": false,
+      "errors": []
+    },
+    "old_image_container": "stopped and retained",
+    "independent_vllm_baseline": "v19 unchanged",
+    "new_gpu_instances": 0
+  }
+}

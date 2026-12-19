@@ -1,30 +1,53 @@
 # Strands Decider · 决策实验室、支付与模型路由对比
 
-**Strands Decider 在本项目典型任务中可用几十到几百毫秒完成决策，兼具快速响应与实用的判断效果，适用于模型路由、客服队列和工具选择等高频场景，并可通过补充明确的判断条件和使用领域数据微调，进一步提升准确性与稳定性。**
+**Strands Decider v2 在本项目的支付与路由任务中保持几十毫秒级决策速度，支付和设备控制判断有所改善，可用于客服选择、模型路由等高频有限候选场景，并可通过明确任务上下文、判断条件和领域微调继续优化。**
 
 一个可以实际操作的中文演示：让 **Strands Decider、Jev** 与 **Amazon Bedrock 上的 GPT-6.1 Sol** 判断同一笔业务，观察每一步的选择、耗时、执行结果和最终客服回复。
 
+**当前线上：Decider v2 E2B（Gemma 4，SDK 0.5.0）**。主站工作台、工具守卫、支付（含优化与闭环）、模型路由、五模型对比中的 Decider 和图片决策均使用 v2；历史回放及独立 vLLM 公共测试接口保留 v19。[升级与实测说明](docs/DECIDER_V2.md)。
+
 支付对比统一并排展示 **Strands Decider vs Jev vs GPT**，一次运行三个模型，支持四个场景及三种测试方式。接入与比较口径见 [三模型对比说明](docs/JEV.md)。
 
-**[五模型对比实测报告](docs/FIVE_MODELS_COMPARISON.md)**（[English](docs/FIVE_MODELS_COMPARISON.en.md)）：Strands Decider、Liquid d1-2B、H2O-Lightning 4B、Jev、GPT，覆盖原始支付四场景、模型路由四场景和设备控制三场景（含常用温度）。包含逐步请求、实际选择、耗时、执行结果和截图；支付单步平均 **48.5 / 37.4 / 77.9 / 446.4 / 1018.7 ms**，参考一致 **14/20 / 12/20 / 14/20 / 18/20 / 20/20**。三个本地模型同卡常驻、单并发运行。[打开模块](https://d3i7ogfx5ml7dc.cloudfront.net/#comparison)。
+**[五模型对比实测报告](docs/FIVE_MODELS_COMPARISON.md)**（[English](docs/FIVE_MODELS_COMPARISON.en.md)）：2026-10-29 的 v19 历史实测，Strands Decider、Liquid d1-2B、H2O-Lightning 4B、Jev、GPT，覆盖原始支付四场景、模型路由四场景和设备控制三场景（含常用温度）。包含逐步请求、实际选择、耗时、执行结果和截图；支付单步平均 **48.5 / 37.4 / 77.9 / 446.4 / 1018.7 ms**，参考一致 **14/20 / 12/20 / 14/20 / 18/20 / 20/20**。该历史批次三个本地模型同卡常驻、单并发运行。[打开模块](https://d3i7ogfx5ml7dc.cloudfront.net/#comparison)。
 
 **[模型路由对比](docs/MODEL_ROUTING.md)**：Decider、Jev 与 **GPT-6 Sol（low effort）** 从纯业务任务选择处理流程和目标型号。前端只保留原始流程，展示逐步输入输出、选型、耗时和目标执行；覆盖客服、代码、结算、双语索引四场景。当前使用 LiveBench + MTEB，支持接入 Artificial Analysis API。
 
-**[模型路由实测报告：测试过程、四场景结果与结论](docs/MODEL_ROUTING_COMPARISON.md)**：Decider 决策最快；Jev / GPT 在中英文索引和代码选型上更符合已提供的能力证据。
+**[模型路由历史实测：测试过程、四场景结果与结论](docs/MODEL_ROUTING_COMPARISON.md)**：保留 v19 / Jev / GPT 的原批次结论；v2 的双语索引选型改善见下方最新摘要。
 
 **[各场景验证结果汇总](validation/README.md)**：汇总 Jev Skills、真实浏览器、金融、类 OpenRouter 路由及已有支付和游戏对照，包含逐场景结果、错误分析、耗时和原始证据。
 
 项目基于 [Strands Decider 官方介绍](https://strandsagents.com/blog/introducing-strands-decider/)，采用 FastAPI + 原生 HTML/CSS/JavaScript。AWS 部署使用私有 S3、CloudFront OAC、ECS Fargate 和 EC2 On-Demand GPU。
 
-当前文字 Decider 调用统一使用 [StrandsDeciderVLLM](https://github.com/milan9527/StrandsDeciderVLLM) 的常驻 `g6.xlarge`，覆盖工作台、工具守卫、支付固定／优化流程、自主闭环和模型路由。[图片决策模块](docs/VISION.md)使用另一台现有 L4 上的官方视觉服务，支持三模型图片对比、上传和 Decider 实测回放。
+当前主站文字和[图片决策](docs/VISION.md)统一调用既有 `g5.xlarge` / A10G 上的官方 v2 Transformers BF16 服务，与 Liquid LoRA 共卡。Liquid 基础模型、H2O 及独立 [StrandsDeciderVLLM](https://github.com/milan9527/StrandsDeciderVLLM) 的 v19 基线保留在 G6。本次没有新增 GPU。
 
 **[打开在线演示](https://d3i7ogfx5ml7dc.cloudfront.net) · [支付流程对比](https://d3i7ogfx5ml7dc.cloudfront.net/#crypto) · [模型路由对比](https://d3i7ogfx5ml7dc.cloudfront.net/#routing) · [图片决策](https://d3i7ogfx5ml7dc.cloudfront.net/#vision) · [查看架构图](docs/diagrams/architecture.svg)**
 
 **[Decider 微调示例](https://github.com/milan9527/StrandsDeciderTetrisFinetuning)**：提供数据准备、LoRA 与决策头微调及评估流程；在俄罗斯方块的 2,068 道独立测试题上，准确率从 **60.35% 提升至 99.95%**，候选换序后的实际落点一致率从 **35.44% 提升至 99.85%**，展示了领域微调对该任务决策效果与稳定性的提升（[实测报告](https://github.com/milan9527/StrandsDeciderTetrisFinetuning/blob/main/finetuning/RESULTS.md)）。
 
-**[AgentCore GPU EC2 扩展验证](docs/AGENTCORE_GPU.md)**：通过 AgentCore Runtime 在单台按需 `g5.xlarge` 内运行 Decider，复用 8 个业务会话；24 次决策成功，单并发模型／Runtime 往返均值 **80／209 ms**，并验证 Observability 与 Evaluations。[架构图](docs/diagrams/agentcore-gpu-architecture.svg) · [独立项目](https://github.com/milan9527/StrandsDeciderAgentCore)。这是独立的原生 CUDA 验证，现有演示仍使用上述 vLLM／视觉服务。
+**[AgentCore GPU EC2 扩展验证](docs/AGENTCORE_GPU.md)**：通过 AgentCore Runtime 在单台按需 `g5.xlarge` 内运行 Decider，复用 8 个业务会话；24 次决策成功，单并发模型／Runtime 往返均值 **80／209 ms**，并验证 Observability 与 Evaluations。[架构图](docs/diagrams/agentcore-gpu-architecture.svg) · [独立项目](https://github.com/milan9527/StrandsDeciderAgentCore)。这是独立的原生 CUDA 验证，主站当前部署以 [v2 升级说明](docs/DECIDER_V2.md) 为准。
 
-## 实测摘要
+## 实测摘要：Decider v2
+
+2026-12-19，保持原始业务输入、判断条件和候选顺序，比较升级前后的实际服务。**v2 的支付和设备判断有所改善，支付与路由的单次决策中位耗时约 62–65 ms；图片签名识别仍需优化。**
+
+| 场景 | 与演示参考一致：v19 → v2 | 服务中位耗时：v19 → v2 |
+| --- | --- | --- |
+| 支付四场景 × 五步 | **14/20 → 18/20** | 50.1 → **62.0 ms** |
+| 模型路由四场景 × 两步 | 流程分类 **4/4 → 4/4**；具体型号不计算准确率 | 52.2 → **64.8 ms** |
+| 设备控制 | **4/6 → 6/6** | 50.3 → **63.8 ms** |
+| 常用温度选择 | 17/17 → 17/17 | 50.3 → **66.2 ms** |
+| 图片决策，12 张原图 | **27/28 → 25/28** | 199.1 → **198.9 ms** |
+
+文字比较为 **v19 / L4 / vLLM → v2 / A10G / Transformers**，不能把时间变化仅归因于模型版本；图片在同一 A10G 上比较。数据为一轮预热后串行验收，时间不含浏览器、CloudFront、ECS 往返或目标模型执行。参考一致不是通用准确率；本次没有重跑完整 JevBench 或 Jev / GPT 对比批次。
+
+- **客服与支付选择**：支付四次客服受理均选对；整体参考一致提升到 18/20。链上确认不足、金额不足时仍会建议入账，应用继续拦截这两类资金动作。
+- **模型路由**：四类处理流程均选对；中英文索引从 `Embed English` 改选 **`Embed Multilingual`**。客服仍选择较贵的模型，不能认定已经实现成本最优选型。
+- **优化方向**：先明确任务上下文、选项适用条件和多语言／能力／成本证据，再用领域样本评估微调效果；同时检查候选换序和未见过的输入。本次仅升级检查点，未做 v2 微调。
+
+52 次模型服务请求、69 次上线接口验收以及桌面／手机页面检查通过。[完整结论与行为差异](docs/DECIDER_V2.md) · [逐请求结果](docs/results/decider-v2-upgrade-2026-12-19.json)。
+
+<details>
+<summary>展开 v19 历史结果：Jev / GPT、场景验证与 JevBench</summary>
 
 **Decider 适合优先评估的场景：**
 
@@ -56,6 +79,8 @@
 | 增强信息后（仍由模型判断） | **413.7 ms** | 986.0 ms | 2075.5 ms |
 
 支付使用 GPT-6.1 Sol low，路由使用 GPT-6 Sol low；Jev 耗时含 Lambda 转发。支付为 20 个节点；路由为四任务各三轮、每模型 12 个配对样本。两条路径复用同一次分类，再分别调用模型选择型号。参考一致不等于业务完成，路由耗时不含目标执行。[完整对比](#5-实测对比与计时口径)。
+
+</details>
 
 ## 1. 演示目的
 
@@ -89,7 +114,9 @@
 
 ### AWS 部署
 
-![AWS 部署架构](docs/diagrams/architecture.svg)
+![AWS 部署参考架构（v19）](docs/diagrams/architecture.svg)
+
+上图保留原 v19 部署口径；当前文字和图片统一到 G5 的 v2 服务，见[当前调用结构](docs/DECIDER_V2.md#当前调用结构)。
 
 | 组件         | 当前实现                                                                                                    |
 | ------------ | ----------------------------------------------------------------------------------------------------------- |
@@ -97,22 +124,24 @@
 | API 入口     | CloudFront `/api/*` → VPC Origin → 内网 ALB → ECS Fargate                                                   |
 | 业务后端     | FastAPI，1 个 ARM64 Fargate Task，0.25 vCPU / 0.5 GiB；无公网 IP                                            |
 | 身份认证     | 自建用户名 / 密码；scrypt 密码摘要、可撤销 Cookie 会话、限流；AWS 用 DynamoDB，本地用 SQLite                |
-| Decider      | 官方 v19 的 vLLM 适配服务，EC2 `g6.xlarge`，NVIDIA L4 24GB；返回模型 ID `strands-decider-2B-hobson-v19-vllm` |
-| Liquid / H2O | 与文字 Decider 同卡常驻；Liquid d1-2B BF16 / H2O-Lightning 4B FP8；各自独立运行环境，私网网关 `:18124` |
-| 图片 Decider | 官方 v19 视觉推理，独立私网服务；返回 `strands-decider-2B-hobson-v19-vision`，与文字 vLLM 路径分别计时 |
+| Decider | 官方 v2 E2B，EC2 `g5.xlarge` / A10G，Transformers BF16；模型 ID `strands-decider-E2B-gemma4-v2-2611` |
+| Liquid / H2O | 继续在 G6 / L4 常驻；Liquid d1-2B BF16 / H2O-Lightning 4B FP8；私网网关 `:18124` |
+| 图片 Decider | 与文字共用同一个 v2 服务和权重；原 v19 图片容器停止并保留用于回退 |
 | 普通大模型   | Bedrock Converse API；支付模块 `us.openai.gpt-6.1-sol`，路由决策器 `us.openai.gpt-6-sol`，均为 `low`；路由目标模型另按评测配置执行                                    |
 | Jev 决策模型 | ECS 经 IAM 调用 Lambda，再通过 HTTPS 访问 Typesafe System One API；密钥保存在 Secrets Manager |
-| 模型网络     | API 经 VPC Peering 私网调用 vLLM `:8100/v1/systemone`；Bearer 密钥由 Secrets Manager 注入后端；Bedrock 经私有端点调用 |
+| 模型网络     | API 经 VPC Peering 私网调用 v2 `:8100/v1/systemone`；Bearer 密钥由 Secrets Manager 注入后端；Bedrock 经私有端点调用 |
 | GPU 管理     | 共享 On-Demand 实例常驻，页面显示健康状态；启停由部署端管理，演示不启停共享实例 |
 | 业务演练状态 | 各案例、各模型的订单 / 工单 / 模拟账本保存在浏览器内存；刷新或退出清除                                      |
 
-区域资源部署于 **us-east-1**，CloudFront 和 IAM 为全球服务。Bedrock 使用美国跨区域推理配置，AWS 可以将推理路由到其他美国区域。API 无公网 IP，应用 VPC 无 Internet 默认路由。vLLM 位于另一个 VPC，其模型端口仅允许受控安全组访问；演示通过私网连接，密钥不下发浏览器。
+区域资源部署于 **us-east-1**，CloudFront 和 IAM 为全球服务。Bedrock 使用美国跨区域推理配置，AWS 可以将推理路由到其他美国区域。API 无公网 IP，应用 VPC 无 Internet 默认路由。GPU 服务位于另一个 VPC，其模型端口仅允许受控安全组访问；演示通过私网连接，密钥不下发浏览器。
 
-共享 GPU **持续运行，不因闲置自动停止**。`g6.xlarge` 按需计算费 $0.8048/小时，730 小时约 $587.50/月；160GB gp3 磁盘约 $12.80/月，其他服务另计。迁移未停止原版 GPU；保留实例的费用另计，资源记录见 [DEPLOYED.md](deployment/DEPLOYED.md)。
+现有两台共享 GPU **持续运行，不因闲置自动停止**；本次未新增实例。v2 所在 G5 另承载 Liquid LoRA，G6 保留其他模型和独立 v19 vLLM 基线。
 
 ## 3. Strands Decider vs Jev vs GPT
 
 ![模型调用流程对比](docs/diagrams/model-comparison.svg)
+
+图中 Decider 为 v19 Pointer head；v2 已改为 Gemma 4 + Token readout，见 [v2 原理变化](docs/DECIDER_V2.md#v2-改变了什么)。
 
 ### 谁提供规则，谁做决定？
 
@@ -125,8 +154,8 @@ Decider 的判断过程、confidence 含义，以及与常见 BERT 固定标签�
 | 维度 | Strands Decider | Jev | Bedrock GPT-6.1 Sol |
 | --- | --- | --- | --- |
 | 本次任务 | 有限候选动作选择 | 相同候选动作选择 | 相同候选动作选择 |
-| 模型 / 配置 | 官方 v19 的 vLLM 适配，EC2 `g6.xlarge` / L4 | `jev-latest`，实测返回 `jev-1.13.0` | `us.openai.gpt-6.1-sol`，推理强度 `low` |
-| 请求流程 | ECS → 私网 VPC Peering → vLLM System One | ECS → Lambda → Typesafe HTTPS API | ECS → Bedrock Converse |
+| 模型 / 配置 | 官方 v2 E2B，Transformers，EC2 `g5.xlarge` / A10G | `jev-latest`，实测返回 `jev-1.13.0` | `us.openai.gpt-6.1-sol`，推理强度 `low` |
+| 请求流程 | ECS → 私网 VPC Peering → v2 System One | ECS → Lambda → Typesafe HTTPS API | ECS → Bedrock Converse |
 | 原始输出 | 选择、概率、confidence | 选择、概率、confidence、tokens | 候选 ID JSON、tokens；不伪造概率 |
 | 运行管理 | 自行部署 GPU，当前常驻 | Typesafe 托管，密钥保存在 Secrets Manager | AWS 托管，受模型权限、限流与推理配置影响 |
 | 成本口径 | GPU 实例小时费、磁盘及基础设施 | Jev 用量、Lambda、PrivateLink 与密钥存储 | Bedrock 模型用量及基础设施 |
@@ -149,7 +178,7 @@ Decider 的判断过程、confidence 含义，以及与常见 BERT 固定标签�
 
 **优化流程**：四个场景均可选择。以固定五步流程为基线，按场景去除无关输入字段，并明确每个候选适用的业务类型：收款不要求退款审批，退款保留地址与审批证据，结算使用到账与 SLA。三模型收到同一份优化后的业务输入、问题和候选条件，随后分别模拟执行。候选 ID 集合、演示参考及执行保护保持一致，不把参考答案输入模型，也不自动推进外部证据。可以先运行固定流程，再以相同证据运行优化流程，通过对比记录回看；模式、模型原始输入及结果随 JSON 导出。输入优化不保证模型总能正确选择。
 
-**对比界面**：顶部依次选择场景、测试方式（固定流程／优化流程／自主闭环）和真实模型／规则回放，再点击「开始对比」。耗时卡片下方默认展开「每轮输入 / 输出」及客户会话，逐轮并排显示输入证据、三模型建议、实际执行结果与时间；每轮可展开实际模型输入中的问题与候选条件。闭环每轮保留当时的执行状态及反馈；模拟器事件、失败请求、客服模板回复分别标记。可切换带模式标签的历史对比，最近 80 轮输入输出随 JSON 导出，证据更新不改写旧输入。流程总表与最终结果位于其后，证据编辑、原始 JSON 与日志按需展开。当前直接调用共享 vLLM，顶部「GPU」查看健康状态，实例由部署端管理。失败恢复后手动重新运行，不自动续跑；示例／规则回放无需 GPU。闭环耗时包含各自重判，不混入固定输入配对统计。
+**对比界面**：顶部依次选择场景、测试方式（固定流程／优化流程／自主闭环）和真实模型／规则回放，再点击「开始对比」。耗时卡片下方默认展开「每轮输入 / 输出」及客户会话，逐轮并排显示输入证据、三模型建议、实际执行结果与时间；每轮可展开实际模型输入中的问题与候选条件。闭环每轮保留当时的执行状态及反馈；模拟器事件、失败请求、客服模板回复分别标记。可切换带模式标签的历史对比，最近 80 轮输入输出随 JSON 导出，证据更新不改写旧输入。流程总表与最终结果位于其后，证据编辑、原始 JSON 与日志按需展开。当前直接调用共享 v2 GPU 服务，顶部「GPU」查看健康状态，实例由部署端管理。失败恢复后手动重新运行，不自动续跑；示例／规则回放无需 GPU。闭环耗时包含各自重判，不混入固定输入配对统计。
 
 **决策工作台**：顶部运行栏集中显示当前场景、问题数、示例／真实模式和「运行决策」，桌面与手机首屏可见，向下滚动时保持固定。「编辑输入」定位到上下文，运行后自动定位到结果。
 
@@ -197,6 +226,8 @@ Decider 的判断过程、confidence 含义，以及与常见 BERT 固定标签�
 
 ## 5. 实测对比与计时口径
 
+以下为 v19 / Jev / GPT 的历史批次；v2 数据见[最新实测摘要](#实测摘要decider-v2)。
+
 ### 模型路由：四场景对比
 
 前端只保留原始流程。此前的**模型输入优化实验**仍保留[方法与实测](docs/MODEL_ROUTING_OPTIMIZATION.md)：两侧均由模型判断，优化只补充任务相关分项和已知限制。Decider 仍选英文向量模型，独立顺序检查发现选择随首项变化，尚不能宣称准确率改善。旧程序选型方案的提速不计入模型输入优化效果。
@@ -237,7 +268,7 @@ Decider 的判断过程、confidence 含义，以及与常见 BERT 固定标签�
 
 此前 Decider / GPT 的固定流程与优化流程四场景数据见 [项目历史](docs/HISTORY.md#四场景明细2026-10-11)，保留原批次口径。
 
-**并发性能测试：** [查看原版服务 1 / 2 / 4 / 8 / 16 / 32 并发下的吞吐、p50/p95、成功率和排队分析](docs/CONCURRENCY.md)。当时 Decider 串行执行，Jev / GPT 各有两个调用槽，结果包含应用并发限制。当前 vLLM 路径已取消原版串行租约，API 允许最多 128 个在途 Decider 请求；[vLLM 并发实测](https://github.com/milan9527/StrandsDeciderVLLM) 与历史完整演示 API 测试分别统计。
+**并发性能测试：** [查看原版服务 1 / 2 / 4 / 8 / 16 / 32 并发下的吞吐、p50/p95、成功率和排队分析](docs/CONCURRENCY.md)。当时 Decider 串行执行，Jev / GPT 各有两个调用槽，结果包含应用并发限制。独立 [v19 vLLM 并发实测](https://github.com/milan9527/StrandsDeciderVLLM) 保留原部署口径。当前主站 v2 服务同时执行一个请求，本次未重跑并发压测。
 
 **如何解读：**
 
@@ -251,13 +282,11 @@ Decider 的判断过程、confidence 含义，以及与常见 BERT 固定标签�
 
 ## 6. 结论
 
-1. **Decider 在本批次后端耗时最低，仍需处理选择错误。** 20 次中有两次与演示参考不同，其中退款审批触发一次执行保护；适合继续评估低延迟、有限候选任务。
-2. **Jev 提供托管的结构化判断。** 本批次 20 次选择均符合参考，累计耗时约为 GPT 的 37%；实际体验受网络、转发及连接管理影响，不能直接套用官方宣传倍数。
-3. **支付流程中的 GPT 全部符合参考，耗时更高。** 该批支付测试只测低推理强度的候选 ID 输出；模型路由模块的目标文本执行单独记录。
-4. **三个模型均需独立的业务执行保护。** 参考一致、五步已处理与资金业务完成是不同指标；金额计算、交易状态核验和执行权限仍由应用确定性代码负责。
-5. **优化路由需要验证模型是否利用了更准确的信息。** 原始流程中 Jev 的代码、双语索引选型依据更强；优化流程仍由各模型判断，不提供程序答案。应同时比较型号选择、实际耗时、目标输出和失败。
-
-当前结果支持继续评估 Decider 在高频有限候选任务中的应用，不支持据此认定它可替代所有普通大模型，或直接承担真实支付执行。
+1. **v2 能承担高频有限候选决策。** 本轮支付和路由服务中位耗时约 62–65 ms；支付参考一致由 14/20 提升至 18/20，设备控制由 4/6 提升至 6/6，适合继续应用于客服分流、模型路由和设备动作选择。
+2. **模型路由已有具体改善，仍需验证业务目标。** 中英文索引改选多语言嵌入模型；客服选型仍偏贵。流程分类正确、选中某个型号和目标任务完成应分别评估。
+3. **升级并非所有场景都改善。** 图片判断由 27/28 降至 25/28，问题集中在签名识别；支付还有两次过早入账建议，执行保护继续生效。
+4. **先优化上下文和判断条件，再验证领域微调。** 保持测试输入可追溯，使用独立测试集及候选换序验证改进，不能用执行保护或参考答案替模型补选。
+5. **Jev / GPT 对比保留原批次结论。** 本次没有重新采集完整三模型基准，不能把历史 Jev / GPT 数据与 v2 的中位数拼成新排名，也不能把 H100 官方耗时当作本项目实测。
 
 ## 7. 本地运行
 
@@ -276,28 +305,23 @@ AUTH_COOKIE_SECURE=false uv run uvicorn app.main:app \
 真实 Decider 服务可在另一终端启动：
 
 ```bash
-# 本地默认 CPU；NVIDIA 环境可使用 DECIDER_DEVICE=cuda
-bash scripts/serve_model.sh
+# v2 独立环境，CUDA GPU；绑定本机端口供工作台调用
+uv run --isolated --no-project --python 3.12 --with 'strands-decider==0.5.0' \
+  strands-decider serve StrandsAgents/strands-decider-E2B-gemma4-v2-2611 \
+  --revision eca68159a790d1e7ff93559d166dc3fbe24d5975 \
+  --device cuda --host 127.0.0.1 --port 8099 \
+  --max-length 8192 --max-batch 4 --max-batch-tokens 8192 --max-concurrency 1
 ```
 
 本地 API 如需调用真实 Bedrock，启动时设置 `BEDROCK_ENABLED=true`、`AWS_REGION=us-east-1`，并提供有该模型访问权限的 AWS 凭据。模型地址、超时、CPU / GPU 配置见 [.env.example](.env.example) 与 [本地开发指南](docs/DEVELOPMENT.md)。
 
 ## 8. AWS 部署与验证
 
-当前文字决策使用 `us-east-1` 的共享 vLLM / EC2 On-Demand `g6.xlarge` 常驻推理服务；[图片决策](docs/VISION.md)调用另一台现有 L4 的官方视觉服务。私网、密钥和更新步骤见 [部署入口](deployment/README.md)，实际资源及版本记录见 [DEPLOYED.md](deployment/DEPLOYED.md)。
+当前主站文字和图片均使用 `us-east-1` 既有 `g5.xlarge` 上的 v2 Transformers BF16 服务；[版本、架构与验证结果](docs/DECIDER_V2.md)。旧 [部署入口](deployment/README.md) 与 [资源记录](deployment/DEPLOYED.md) 保留历史步骤；其中强制指定 `--model-provider vllm` 的命令不能用于覆盖当前 v2 主站。
 
-更新已有环境：
+本次升级完成 52 次模型服务请求、69 次线上接口验收和桌面／手机浏览器验证。下面保留原版本测试及复测工具说明。
 
-```bash
-# 更新 API 和前端，保留已部署的 vLLM 参数
-python deployment/deploy.py --region us-east-1 --api-only \
-  --model-provider vllm --tag YOUR_NEW_API_TAG
-
-# 仅更新前端
-python deployment/deploy.py --region us-east-1 --frontend-only
-```
-
-当前 **273 项自动化测试全部通过**。图片模块已通过线上实时调用、图片上传、对照方式及桌面／手机界面验证；文字模块保留此前共享 vLLM 接入验证记录。回放与接入验证不计入历史性能基准。复测命令：
+原版本记录为 **273 项自动化测试通过**。图片模块已通过线上实时调用、图片上传、对照方式及桌面／手机界面验证；文字模块保留此前共享 vLLM 接入验证记录。回放与接入验证不计入历史性能基准。复测命令：
 
 ```bash
 uv run --extra dev pytest -q
@@ -314,7 +338,7 @@ uv run --with playwright python scripts/check_jev_browser.py \
 uv run --with playwright python scripts/check_gpu_dialog_browser.py \
   --url http://localhost:8000 --credentials .deployment/local-credentials.json
 
-# 当前共享 vLLM：文字模块真实调用验证
+# 历史 v19 vLLM：文字模块真实调用验证（不适用于 v2 主站）
 uv run python scripts/check_vllm_demo.py \
   --url https://d3i7ogfx5ml7dc.cloudfront.net \
   --credentials .deployment/admin-credentials.json \
